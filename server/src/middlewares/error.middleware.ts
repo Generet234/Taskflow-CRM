@@ -22,6 +22,12 @@ export const errorHandler = (
             message: err.message,
         });
     }
+    // @ts-ignore
+    if('type' in err && err.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            message: 'Invalid JSON in request body',
+        });
+    }
 
     if (err instanceof mongoose.Error.CastError) {
         return res.status(400).json({

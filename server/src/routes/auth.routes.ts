@@ -1,5 +1,4 @@
 import express from 'express';
-import cookieParser from 'cookie-parser';
 import {authMiddleware} from '../middlewares/auth.middleware'
 import {
     loginController,

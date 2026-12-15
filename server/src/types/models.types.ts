@@ -54,7 +54,7 @@ export interface Task {
     projectId:Types.ObjectId;
     status: 'active' | 'completed' | 'archived' | 'declined';
     priority:'high' | 'medium' | 'low';
-    deadline?:Date;
+    deadline?:Date | undefined;
     owner:{createdBy:Types.ObjectId, assigneeId:Types.ObjectId};
     checklist:CheckList[];
     messages: TaskMessage[];
@@ -63,18 +63,18 @@ export interface Task {
     updatedAt?: Date;
 }
 export interface CheckList {
-    id: string;
+    id?: string;
     title: string;
     completed: boolean;
 }
 export interface TaskMessage{
-    id: string;
+    id?: string;
     authorId: Types.ObjectId;
     text: string;
     createdAt?: Date;
 }
 export interface TaskChangeItem {
-    id: string;
+    id?: string;
     field: string;
     oldValue: unknown;
     newValue: unknown;

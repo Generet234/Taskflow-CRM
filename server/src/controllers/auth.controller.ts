@@ -26,7 +26,7 @@ export const registerController = async (req : Request, res: Response, next:Next
 
 export const loginController = async (req : Request, res: Response, next:NextFunction) => {
     try {
-        const {email, password} = req.body;
+        const {email, password} = req.body ?? {};
         if(!email || !password) {
             throw new AppError('Please enter a valid email, password', 400)
         }

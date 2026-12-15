@@ -22,7 +22,7 @@ const TaskSchemaCheckList = new mongoose.Schema({
         type: Boolean,
         required: true,
     },
-}, { _id: true })
+})
 
 const TaskSchemaMessage = new mongoose.Schema({
     text: {
@@ -34,7 +34,7 @@ const TaskSchemaMessage = new mongoose.Schema({
         ref: "User",
         required: true,
     },
-}, { _id: true , timestamps: true })
+}, { timestamps: true })
 
 const TaskSchemaChangeItem = new mongoose.Schema({
     changedBy: {
@@ -54,7 +54,7 @@ const TaskSchemaChangeItem = new mongoose.Schema({
         type: mongoose.Schema.Types.Mixed,
         required: false,
     }
-}, {_id: true , timestamps: true})
+}, {timestamps: true})
 
 const TaskSchema = new mongoose.Schema({
     title: {
@@ -73,12 +73,14 @@ const TaskSchema = new mongoose.Schema({
     status: {
         type: String,
         enum: ['active' , 'completed' , 'archived' , 'declined'],
-        required: true,
+        default: 'active',
+        required: false,
     },
     priority: {
         type: String,
         enum: ['high' , 'medium' , 'low'],
-        required: true
+        default: 'medium',
+        required: false
     },
     deadline: {
         type: Date,
