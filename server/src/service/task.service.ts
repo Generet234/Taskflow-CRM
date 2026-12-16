@@ -150,31 +150,51 @@ export async function getTaskById({taskId, userId} : {taskId: string, userId: st
         }
         if(!role) throw new AppError('role not found', 404);
         authorizeTask(task, userId, role,'read')
-        return {task}
+        return {task, role}
     }
     catch(error){
         if (error instanceof AppError) throw error;
         throw new AppError('Something went wrong', 500)
     }
 }
-
-export async function updateTask({taskId, userId, data: {title, description, projectId, status, priority, deadline, assigneeId, checklist, messages}} : {taskId: string, userId: string, data: {description?: string, checklist?: Array<{ title: string; completed: boolean }>,messages?: Array<{ text: string; authorId: Types.ObjectId }>, title?: string , projectId: string, status?:Task['status'], priority?: Task['priority'], assigneeId?: string, deadline?: Date | string | null}})  {
-    try{
-        if (taskId !== undefined) {
-            if(!validateObjectId(taskId, 'taskId')) {
-                throw new AppError(`Unknown task taskId ${taskId}`, 400)
-            }
+export async function loadTaskAccessContext({taskId, userId}: {taskId: string, userId: string})  {
+    if (taskId !== undefined) {
+        if(!validateObjectId(taskId, 'taskId')) {
+            throw new AppError(`Unknown task taskId ${taskId}`, 400)
         }
+    }
+
+    if (userId !== undefined) {
+        if (!validateObjectId(userId, 'userId')) {
+            throw new AppError(`Unknown task userId: ${userId}`, 400);
+        }
+    }
+
+    const taskObjectId = new Types.ObjectId(taskId);
+    const userObjectId = new Types.ObjectId(userId);
+
+    const task = await TaskModel.findById(taskObjectId)
+    if(!task) throw new AppError('task not found', 404);
+    // if(projectId !== String(task.projectId)) throw new AppError('projectId does not equal to real task project id', 404);
+    const project = await ProjectModel.findById(task.projectId)
+    if(!project) throw new AppError('project not found', 404);
+    const workspace = await WorkspaceModel.findById(project.workspaceId)
+    if(!workspace) throw new AppError('workspace not found', 404);
+    let role: "owner" | "manager" | "member" | undefined
+    if(String(workspace.ownerId) === String(userObjectId)) role = "owner";
+    else{
+        const member = workspace.members?.find((m)=> String(m.userId) === String(userObjectId))
+        role = member?.role;
+    }
+    if(!role) throw new AppError('role not found', 403);
+    return {task, project, workspace, role, userObjectId }
+}
+export async function updateTask({taskId, userId, data: {title, description, projectId, status, priority, deadline, assigneeId, checklist, messages}} : {taskId: string, userId: string, data: {description?: string, checklist?: Array<{ title: string; completed: boolean }>,messages?: Array<{ text: string; authorId: string | Types.ObjectId }>, title?: string , projectId: string, status?:Task['status'], priority?: Task['priority'], assigneeId?: string, deadline?: Date | string | null}})  {
+    try{
 
         if (projectId) {
             if(!validateObjectId(projectId, 'projectId')){
                 throw new AppError(`Unknown task projectId: ${projectId}`, 400);
-            }
-        }
-
-        if (userId !== undefined) {
-            if (!validateObjectId(userId, 'userId')) {
-                throw new AppError(`Unknown task userId: ${userId}`, 400);
             }
         }
 
@@ -195,24 +215,7 @@ export async function updateTask({taskId, userId, data: {title, description, pro
             }
         }
 
-
-        const taskObjectId = new Types.ObjectId(taskId);
-        const userObjectId = new Types.ObjectId(userId);
-
-        const task = await TaskModel.findById(taskObjectId)
-        if(!task) throw new AppError('task not found', 404);
-        if(projectId !== String(task.projectId)) throw new AppError('projectId does not equal to real task project id', 404);
-        const project = await ProjectModel.findById(task.projectId)
-        if(!project) throw new AppError('project not found', 404);
-        const workspace = await WorkspaceModel.findById(project.workspaceId)
-        if(!workspace) throw new AppError('workspace not found', 404);
-        let role: "owner" | "manager" | "member" | undefined
-        if(String(workspace.ownerId) === String(userObjectId)) role = "owner";
-        else{
-            const member = workspace.members?.find((m)=> String(m.userId) === String(userObjectId))
-            role = member?.role;
-        }
-        if(!role) throw new AppError('role not found', 403);
+        const {task, role, userObjectId } = await loadTaskAccessContext({taskId, userId})
         authorizeTask(task, userId, role,'update')
         if (title !== undefined) {
             const oldValue = task.title;
@@ -363,17 +366,12 @@ export async function updateTask({taskId, userId, data: {title, description, pro
     }
 }
 
-export async function deleteTaskById({userId}: {userId: string})  {
-    if(!userId){
-        throw new AppError('User not authorized', 401)
-    }
+export async function deleteTaskById({taskId, userId}: {taskId: string, userId: string})  {
     try{
-        const user = await UserModel.findById(userId);
-        if(!user){
-            throw new AppError('User not found', 404)
-        }
-        await UserModel.findByIdAndUpdate(userId, { $set: { refreshToken: [] } })
-        return { message: 'Logged out from all devices' }
+        const {task, role } = await loadTaskAccessContext({taskId, userId})
+        authorizeTask(task, userId, role,'delete')
+        await task.deleteOne()
+        return {deletedTaskId: task.id }
     }
     catch(error){
         if (error instanceof AppError) throw error;

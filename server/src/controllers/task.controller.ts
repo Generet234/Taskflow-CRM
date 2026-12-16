@@ -52,8 +52,8 @@ export const getTaskByIdController = async (req : Request, res: Response, next:N
         if(!userId) {
             throw new AppError('Authorization error', 401)
         }
-        const taskId = req.params.id ?? req.task?.id;
-        if(!taskId ) {
+        const taskId = req.params.id
+        if(!taskId || typeof taskId !== 'string') {
             throw new AppError('You need to write right id', 400)
         }
         const result = await getTaskById({taskId, userId});
@@ -74,8 +74,8 @@ export const updateTaskController = async (req : Request, res: Response, next:Ne
         if(!userId) {
             throw new AppError('Authorization error', 401)
         }
-        const taskId = req.params.id ?? req.task?.id
-        if(!taskId ) {
+        const taskId = req.params.id
+        if(!taskId || typeof taskId !== 'string' ) {
             throw new AppError('You need to write right id', 400)
         }
         const { title, description, projectId, status, priority, assigneeId, deadline, checklist, messages } = req.body ?? {};
@@ -96,8 +96,8 @@ export const deleteTaskByIdController = async (req : Request, res: Response, nex
         if(!userId) {
             throw new AppError('Authorization error', 401)
         }
-        const taskId = req.params.id ?? req.task?.id;
-        if(!taskId ) {
+        const taskId = req.params.id
+        if(!taskId || typeof taskId !== 'string') {
             throw new AppError('You need to write right id', 400)
         }
         await deleteTaskById({taskId, userId})
