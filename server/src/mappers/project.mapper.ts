@@ -1,14 +1,16 @@
-import { Types } from 'mongoose';
+﻿import { Types } from 'mongoose';
 import { Project } from '../types/models.types';
 
 type ProjectSource = Partial<Project> & {
     _id?: Types.ObjectId | string;
-    id?: string;
+    id?: Types.ObjectId | string;
 };
 
 export function toProjectResponse(project: ProjectSource) {
+    const rawId = project._id ?? project.id;
+
     return {
-        id: project.id ?? project._id?.toString(),
+        id: rawId ? rawId.toString() : undefined,
         name: project.name,
         budget: project.budget,
         currency: project.currency,
