@@ -22,19 +22,21 @@ const ProjectSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['completed' , 'active' , 'archived'],
+        enum: ['completed' , 'active' , 'archived', 'declined'],
         required: true
     },
-    clientsIds: {
-        type:mongoose.Schema.Types.ObjectId,
-        ref: 'Client',
-        default: [],
-    },
-    team:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        default: [],
-    }
+    clientsIds: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Client',
+        },
+    ],
+    team: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+        },
+    ],
 
 }, { timestamps: true})
 

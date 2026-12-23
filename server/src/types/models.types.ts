@@ -35,11 +35,11 @@ export interface Client {
     updatedAt?: Date;
 }
 export interface Project {
-    id?: string;
+    id?: Types.ObjectId;
     name: string;
     budget: number ;
     currency: 'USD' | 'EUR' | 'UAH';
-    status: 'completed' | 'active' | 'archived';
+    status: 'completed' | 'active' | 'archived' | 'declined';
     workspaceId:Types.ObjectId;
     clientsIds:Types.ObjectId[];
     team:Types.ObjectId[];
